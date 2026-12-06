@@ -1,0 +1,16 @@
+[
+  {
+    "username": "your_login",
+    "login": "your_login",
+    "password": "your_password",
+    "cookie": null,
+    "proxy": null
+  },
+  {
+    "username": "cookie_only_login",
+    "login": "cookie_only_login",
+    "password": "",
+    "cookie": "PASTE_YOUR_ROBLOSECURITY_HERE",
+    "proxy": null
+  }
+]

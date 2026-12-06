@@ -1,0 +1,37 @@
+# Secrets and local runtime data
+AccountData.json
+AccountData_*.json
+!AccountData.example.json
+account_proxies.json
+!account_proxies.example.json
+ram_path.txt
+backups/
+logs/
+reports/
+
+# Proxy lists and reports (private proxy credentials)
+proxies.txt
+proxies_*.txt
+!proxies.example.txt
+proxy_report.tsv
+proxy_report.txt
+proxy_report_*.tsv
+proxy_report_*.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary output
+demo_out.txt
+*.log
