@@ -14,12 +14,12 @@ logger = get_logger("main")
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Roblox Favorite Bot — интерактивный интерфейс."
+        description="Roblox Favorite Bot — interactive interface."
     )
     parser.add_argument(
         "--demo",
         action="store_true",
-        help="показать оформление интерфейса, ничего не запуская",
+        help="show the interface without running anything",
     )
     return parser.parse_args()
 
@@ -38,18 +38,18 @@ def main() -> int:
         asyncio.run(_run(args))
     except KeyboardInterrupt:
         ui.console.print()
-        ui.warn("Остановлено.")
+        ui.warn("Stopped.")
     except EOFError:
         # Non-interactive input ended (for example, a closed terminal).
         ui.console.print()
-        ui.warn("Ввод завершён. До встречи.")
+        ui.warn("Input closed. See you.")
     except Exception as exc:  # noqa: BLE001
         # Never print the message: Playwright errors can include cookies.
         logger.warning("Fatal error: %s", type(exc).__name__)
-        ui.error(f"Критическая ошибка: {type(exc).__name__}.")
+        ui.error(f"Fatal error: {type(exc).__name__}.")
         ui.console.print(
-            "  [dim]Подробности — в logs/automation.log. "
-            "Куки и пароли в консоль не выводятся.[/]"
+            "  [dim]Details are in logs/automation.log. "
+            "Cookies and passwords are never printed.[/]"
         )
         return 1
     return 0

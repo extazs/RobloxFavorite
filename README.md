@@ -1,48 +1,53 @@
 # Roblox Favorite Bot
 
-Python + Playwright бот: логинится в аккаунты Roblox и ставит **Favorite** на
-указанный предмет. Favorite ставится **реальным кликом по звезде** на странице
-предмета, API используется только как резервный вариант. Работает через
-прокси, запоминает маршрут за каждым аккаунтом и умеет переключаться на direct.
+A Python + Playwright bot that logs into Roblox accounts and **favorites** a
+given item. The favorite is placed by a **real click on the star** on the item
+page; the API is used only as a fallback. It works through proxies, remembers a
+route for every account, and can fall back to a direct connection.
 
-Всё управление — через интерактивное меню в терминале: баннер, таблицы,
-цветные статусы, живой прогресс, импорт из Roblox Account Manager и проверка
-своих прокси прямо в приложении.
+Everything is controlled from an interactive terminal menu: banner, tables,
+colored statuses, live progress, Roblox Account Manager import, and proxy
+testing right inside the app.
 
-## Возможности
+## Features
 
-* Аккаунты читаются из `AccountData.json`:
+* Accounts are read from `AccountData.json`:
   `username` / `login`, `password`, `cookie` (`.ROBLOSECURITY`), `proxy`.
-* Выбор аккаунтов: `all`, `cookie`, `pass`, номера `1,3,5`, диапазон `2-4`.
-* Проверка сессий: **VALID / INVALID / 2FA Required / Unknown**.
-  * `200` — Valid, `401/403` — Invalid, сеть/таймаут — Unknown.
-* **Закреплённый прокси за аккаунтом** (`account_proxies.json`), чтобы смена IP
-  не убивала сессию Roblox.
-* Если прокси не отвечает — бот повторяет запрос и пробует прямое соединение;
-  удачный вариант запоминается.
-* Favorite ставится **кликом по звезде** (`#toggle-favorite`). Если страница
-  не отрисовалась через прокси, бот пробует прямое соединение, и только потом —
-  API-фолбэк.
-* Автоматически принимает окно **Updated Agreements** / «Обновленные
-  соглашения» до и после клика.
-* Повторы при таймаутах и `429 Too Many Requests`, случайные задержки.
-* **Проверка готовности при запуске**: приложение загружает аккаунты, само
-  проверяет несколько cookie-сессий (до 12) и показывает, есть ли рабочие.
-  Если аккаунтов или проверенных прокси нет, выводится панель с конкретными
-  действиями. Успешный результат проверки кэшируется на час в
-  `reports/readiness.json`; сетевые ошибки не кэшируются.
-* **Импорт `AccountData.json` из Roblox Account Manager**: автоматически
-  распознаёт Windows DPAPI, обычный JSON и новый формат с паролем; для DPAPI
-  нужен тот же пользователь Windows. Перед записью создаётся резервная копия,
-  поддерживается «заменить / объединить». Выбранный путь запоминается в
-  локальном `ram_path.txt`.
-* Строгая проверка прокси: **3 попытки**, только настоящий `401` с JSON от
-  Roblox; живые таблицы и сохранение стабильных. Добавление, проверка и
-  закрепление прокси доступны прямо в меню приложения.
-* Отчёты о запусках в `reports/`, логи в `logs/automation.log` — без cookie и
-  паролей.
+* Account selection: `all`, `cookie`, `pass`, numbers `1,3,5`, range `2-4`.
+* Session check: **VALID / INVALID / 2FA / UNKNOWN**.
+  * `200` — VALID, `401/403` — INVALID, network/timeout — UNKNOWN.
+* **A sticky proxy per account** (`account_proxies.json`) so an IP change does
+  not kill the Roblox session.
+* If a proxy does not respond, the bot retries and tries a direct connection;
+  the working option is remembered.
+* The favorite is placed by **clicking the star** (`#toggle-favorite`). If the
+  page does not render through the proxy, the bot tries a direct connection,
+  and only then the API fallback.
+* Automatically accepts the **Updated Agreements** modal before and after the
+  click.
+* Retries on timeouts and `429 Too Many Requests`, with random delays.
+* **Startup readiness check**: the app loads accounts, checks several cookie
+  sessions itself (up to 12), and shows whether any of them work. If there are
+  no accounts or no tested proxies, a panel with concrete actions is shown.
+  A successful check is cached for an hour in `reports/readiness.json`;
+  network errors are not cached.
+* **Fast account checks**: cookie sessions are checked in parallel (up to 12 at
+  once) over HTTP, without opening pages or waiting for the catalog. In tests,
+  83 accounts are checked in about 10–30 seconds even with dead proxies; direct
+  takes a few seconds. Password accounts log in through the browser, at most 3
+  at a time.
+* **Import `AccountData.json` from Roblox Account Manager**: automatically
+  detects Windows DPAPI, plain JSON, and the new password-protected format;
+  DPAPI requires the same Windows user. A backup is created before writing, and
+  both "replace" and "merge" are supported. The chosen path is remembered in the
+  local `ram_path.txt`.
+* Strict proxy check: **3 attempts**, only a genuine `401` with a JSON body from
+  Roblox; live tables and saving of stable proxies. Adding, testing, and
+  assigning proxies are available directly in the app menu.
+* Run reports in `reports/`, logs in `logs/automation.log` — without cookies or
+  passwords.
 
-## Установка
+## Installation
 
 ```powershell
 git clone https://github.com/<username>/roblox-favorite-bot.git
@@ -51,137 +56,156 @@ pip install -r requirements.txt
 playwright install chromium
 ```
 
-Нужен Python 3.10+ и установленный Chromium для Playwright. Если папка уже
-скачана, просто перейдите в неё: `cd roblox_favorite_bot`.
+Python 3.10+ and Chromium for Playwright are required. If the folder is already
+downloaded, just enter it: `cd roblox_favorite_bot`.
 
-## Первый запуск
+## First run
 
-В репозитории нет реальных аккаунтов и прокси — только файлы-примеры.
+The repository contains no real accounts or proxies — only example files.
 
-1. Скопируйте `AccountData.example.json` в `AccountData.json` и заполните
-   свои аккаунты. Либо импортируйте их из Roblox Account Manager через меню.
-2. Скопируйте `proxies.example.txt` в `proxies.txt` и добавьте свои прокси.
-   Прокси необязательны: без них бот работает через direct.
-3. Запустите `python main.py` или `start.bat`.
+1. Copy `AccountData.example.json` to `AccountData.json` and fill in your
+   accounts. Or import them from Roblox Account Manager through the menu.
+2. Copy `proxies.example.txt` to `proxies.txt` and add your proxies. Proxies are
+   optional: without them the bot works through direct.
+3. Run `python main.py` or `start.bat`.
 
-`AccountData.json`, реальные списки прокси, `account_proxies.json`, `backups/`,
-`logs/` и `reports/` уже в `.gitignore` и не попадут в git.
+`AccountData.json`, real proxy lists, `account_proxies.json`, `backups/`,
+`logs/`, and `reports/` are already in `.gitignore` and will not be committed.
 
-## Проверка при запуске
+## Startup check
 
-Сразу после баннера приложение показывает состояние и делает быструю проверку:
+Right after the banner, the app shows the current state and runs a quick check:
 
-1. Если `AccountData.json` пуст или не найден, появляется панель с действиями.
-   Когда рядом найден файл RAM, можно сразу импортировать его, не заходя в меню.
-2. Если аккаунты есть, проверяются до 12 cookie-сессий через direct — без
-   открытия Chromium. Показывается `VALID / INVALID / UNKNOWN`, а результат
-   кэшируется на час (файл `reports/readiness.json`).
-3. Если проверенных прокси нет, приложение объясняет разницу между
-   `proxies.txt` и `proxies_working.txt` и предлагает открыть меню «Прокси».
-   Если список рабочих прокси есть, до 8 из них проверяются одним быстрым
-   запросом: при полном отсутствии ответов появляется панель с предложением
-   строгого теста 3/3. Работа через direct остаётся допустимым режимом.
+1. If `AccountData.json` is empty or missing, a panel with actions appears.
+   When a RAM file is found nearby, it can be imported immediately without
+   opening the menu.
+2. If accounts exist, up to 12 cookie sessions are checked through direct —
+   without opening Chromium. `VALID / INVALID / UNKNOWN` is shown, and the
+   result is cached for an hour (`reports/readiness.json`).
+3. If there are no tested proxies, the app explains the difference between
+   `proxies.txt` and `proxies_working.txt` and offers to open the Proxy menu.
+   If a working list exists, up to 8 of them are checked with one quick request:
+   if none respond, a panel suggests the strict 3/3 test. Working through direct
+   remains a valid mode.
 
-Стартовая проверка не заменяет полную: перед Favorite каждый выбранный аккаунт
-всё равно проверяется в браузере. Кэш не содержит cookie или паролей — только
-имена и статусы проверенных аккаунтов.
+The startup check is a quick sample. Before Favorite, selected cookie accounts
+are checked in parallel over HTTP, and password accounts by logging in through
+the browser. The cache contains no cookies or passwords — only usernames and
+statuses of the checked accounts.
 
-## Запуск
+## Speed
 
-Двойной клик по `start.bat` или:
+* Checking 83 cookie accounts takes **about 10–30 seconds** depending on the
+  routes, even when some assigned proxies do not respond; direct takes a few
+  seconds.
+* Cookie accounts do not open the catalog page during the check: the request
+  goes to a lightweight authenticated-user endpoint.
+* Star waiting is bounded: 15 seconds through a proxy and 30 seconds through
+  direct. If the star does not appear, the API fallback starts immediately.
+* Delays between accounts are reduced to 0.5–1 second per worker and remain
+  random so runs do not look perfectly uniform.
+* The favorite is placed by a real click, **2 accounts at a time** — roughly
+  twice as fast as a strict queue, while still far from dozens of parallel
+  clicks. Each account gets its own Chromium window, so windows may overlap.
+
+## Running
+
+Double-click `start.bat` or run:
 
 ```powershell
 python main.py
 ```
 
-Посмотреть оформление без запуска аккаунтов и браузера:
+Preview the interface without launching accounts or a browser:
 
 ```powershell
 python main.py --demo
 ```
 
-Для цветов и рамок лучше использовать Windows Terminal. `start.bat` включает
-UTF-8, чтобы русский текст и символы отображались правильно.
+Windows Terminal is recommended for colors and borders. `start.bat` enables
+UTF-8 so box-drawing characters and emoji render correctly.
 
-## Меню
+## Menu
 
-### 1. Запустить Favorite
+### 1. Run Favorite
 
-1. Вставьте ссылку на предмет, например
+1. Paste an item link, for example
    `https://www.roblox.com/catalog/18112476810/Item-Name`.
-2. Выберите аккаунты: `all`, `cookie`, `pass`, номера или диапазон.
-3. Бот проверит сессии в видимом Chromium и покажет живую таблицу.
-4. После подтверждения начнётся реальный клик по звезде.
-5. В конце — сводка `SUCCESS / FAILED`, метод (`UI` или `API`), маршрут,
-   причина и файл отчёта.
+2. Select accounts: `all`, `cookie`, `pass`, numbers, or a range.
+3. The bot validates sessions in parallel (cookies over HTTP, passwords by
+   logging in through the browser) and shows a live table. A Chromium window
+   opens for Favorite.
+4. After confirmation, the real star click begins.
+5. At the end: a `SUCCESS / FAILED` summary, method (`UI` or `API`), route,
+   reason, and the report file.
 
-Браузер открывается видимым: Roblox блокирует headless-режим. Не закрывайте
-окно Chromium во время работы.
+The browser opens visibly: Roblox blocks headless mode. Do not close the
+Chromium window while the bot is working.
 
-### 2. Прокси
+### 2. Proxies
 
-* **Добавить** — вставить список вручную (`ip:port`, `http://ip:port`,
-  `socks5://...`) или выбрать txt-файл. Новые прокси дописываются в
+* **Add** — paste a list manually (`ip:port`, `http://ip:port`,
+  `socks5://...`) or choose a txt file. New proxies are appended to
   `proxies.txt`.
-* **Проверить кандидатов** — строгий тест всех прокси из `proxies.txt` плюс
-  текущих рабочих. 3 попытки на прокси, 40 потоков, таймаут 8 секунд.
-  Стабильным считается только ответ `401` с настоящим JSON Roblox.
-* **Перепроверить рабочие** — строгий тест только текущего списка (3 попытки),
-  без добавления кандидатов.
-* **Последний отчёт** — таблица из `proxy_report.tsv`.
+* **Test candidates** — a strict test of all proxies from `proxies.txt` plus the
+  current working ones. 3 attempts per proxy, 40 threads, 8-second timeout.
+  Only a `401` with a genuine Roblox JSON body counts as stable.
+* **Re-test working** — a strict test of only the current list (3 attempts),
+  without adding candidates.
+* **Last report** — a table from `proxy_report.tsv`.
 
-Во время проверки показываются прогресс, счётчики и найденные стабильные
-прокси. После проверки:
+During the test, progress, counters, and newly found stable proxies are shown.
+After the test:
 
-* стабильные сохраняются в `proxies_working.txt`;
-* полный отчёт пишется в `proxy_report.tsv` и `proxy_report.txt`;
-* прошлый список сохраняется в `backups/`;
-* можно сразу закрепить новые прокси за аккаунтами.
+* stable proxies are saved to `proxies_working.txt`;
+* the full report is written to `proxy_report.tsv` and `proxy_report.txt`;
+* the previous list is saved to `backups/`;
+* the new proxies can be assigned to accounts immediately.
 
-### 3. Импорт из RAM
+### 3. Import from RAM
 
-Приложение распознаёт и расшифровывает `AccountData.json` Roblox Account
-Manager автоматически:
+The app detects and decrypts Roblox Account Manager's `AccountData.json`
+automatically:
 
-* **DPAPI (Windows)** — стандартный формат RAM. Работает только под тем же
-  пользователем Windows, который создал файл.
-* **Обычный JSON** — если в RAM отключено шифрование.
-* **JSON с паролем RAM** — приложение не спрашивает мастер-пароль. Откройте
-  RAM, введите пароль, выберите **Default Encryption** (без пароля), сохраните
-  файл и повторите импорт.
+* **DPAPI (Windows)** — the standard RAM format. Works only under the same
+  Windows user that created the file.
+* **Plain JSON** — if encryption is disabled in RAM.
+* **Password-protected RAM JSON** — the app does not ask for the master
+  password. Open RAM, enter the password, choose **Default Encryption** (no
+  password), save the file, and retry the import.
 
-Если зашифрованный файл RAM уже лежит на месте `AccountData.json` бота,
-приложение распознаёт это при запуске и предложит импорт, а не покажет
-непонятную ошибку чтения.
+If an encrypted RAM file already sits at the bot's `AccountData.json` path, the
+app detects this at startup and offers an import instead of showing a confusing
+read error.
 
-Перед расшифровкой показывается формат и размер файла. Если выбран `.exe`,
-`.ini` или повреждённый файл, будет понятная ошибка, а не молчаливый сбой.
-После успешного импорта путь сохраняется в локальный `ram_path.txt`, поэтому
-следующий запуск сразу предлагает нужный файл.
+Before decryption, the format and size of the file are shown. If an `.exe`,
+`.ini`, or damaged file is selected, a clear error is displayed instead of a
+silent failure. After a successful import, the path is saved to the local
+`ram_path.txt`, so the next run offers the right file immediately.
 
-Можно заменить текущий `AccountData.json` или объединить: совпадающие
-аккаунты обновятся, новые добавятся; закреплённые прокси сохраняются. Перед
-записью создаётся резервная копия в `backups/`.
+You can replace the current `AccountData.json` or merge: matching accounts are
+updated, new ones are added, and assigned proxies are preserved. A backup is
+created in `backups/` before writing.
 
-Файл RAM ищется автоматически: переменная `RAM_ACCOUNT_FILE`, локальный
-`ram_path.txt`, `RAM/AccountData.json` рядом с ботом, папки пользователя
-(`Desktop`, `Downloads`, `Documents`) и стандартные каталоги RAM. Если ничего
-не найдено, путь можно выбрать вручную или через проводник (`F`).
-`ram_path.txt` добавлен в `.gitignore`.
+The RAM file is searched automatically: the `RAM_ACCOUNT_FILE` environment
+variable, the local `ram_path.txt`, `RAM/AccountData.json` next to the bot, user
+folders (`Desktop`, `Downloads`, `Documents`), and standard RAM directories. If
+nothing is found, the path can be chosen manually or through the file browser
+(`F`). `ram_path.txt` is listed in `.gitignore`.
 
-### 4. Аккаунты
+### 4. Accounts
 
-Таблица всех аккаунтов: cookie/пароль, закреплённый маршрут, статус последней
-проверки в этой сессии.
+A table of all accounts: cookie/password, assigned route, and the status from the
+last check in this session.
 
-### 5. Последний запуск
+### 5. Last run
 
-Сводка последнего Favorite-запуска и путь к отчёту.
+A summary of the last Favorite run and the path to its report.
 
-## Аккаунты
+## Accounts
 
-Скопируйте `AccountData.example.json` в `AccountData.json` (он в `.gitignore`)
-и замените значения на свои:
+Copy `AccountData.example.json` to `AccountData.json` (it is in `.gitignore`)
+and replace the values with your own:
 
 ```json
 [
@@ -202,118 +226,121 @@ Manager автоматически:
 ]
 ```
 
-`cookie` и `password` — секреты. Не передавайте `AccountData.json` и папку
-`backups/` никому.
+`cookie` and `password` are secrets. Do not share `AccountData.json` or the
+`backups/` folder with anyone.
 
-## Прокси и маршруты
+## Proxies and routes
 
-* `proxies.txt` — все кандидаты, по одному на строку. Начните с
-  `proxies.example.txt`; реальный файл в `.gitignore`.
-* `proxies_working.txt` — проверенные прокси, которые использует бот.
-* `account_proxies.json` — закрепление: `"username": "http://ip:port"` или
-  `"direct"`. Создаётся автоматически, можно править вручную по образцу
-  `account_proxies.example.json`.
-* `proxy_report.tsv` / `proxy_report.txt` — результаты последней проверки.
+* `proxies.txt` — all candidates, one per line. Start from
+  `proxies.example.txt`; the real file is in `.gitignore`.
+* `proxies_working.txt` — tested proxies used by the bot.
+* `account_proxies.json` — assignments: `"username": "http://ip:port"` or
+  `"direct"`. Created automatically; you can edit it by hand using
+  `account_proxies.example.json` as a template.
+* `proxy_report.tsv` / `proxy_report.txt` — results of the last check.
 
-Как выбирается соединение:
+How the connection is chosen:
 
-1. У аккаунта есть закреплённый прокси (или `direct`).
-2. Favorite сначала ставится кликом по звезде на закреплённом соединении.
-3. Если страница не отрисовалась — тот же клик пробуется на противоположном
-   соединении (прокси ↔ напрямую).
-4. Если UI не сработал нигде — используется API-фолбэк.
-5. Рабочий вариант сохраняется в `account_proxies.json` для следующих запусков.
+1. An account has an assigned proxy (or `direct`).
+2. Favorite first clicks the star through the assigned connection.
+3. If the page does not render, the same click is tried through the opposite
+   connection (proxy ↔ direct).
+4. If the UI fails on both, the API fallback is used.
+5. The working option is saved to `account_proxies.json` for future runs.
 
-Сессия не «прыгает» по десяткам IP (из-за этого Roblox может разлогинить), но
-при мёртвом прокси бот не застревает и всё равно старается кликнуть по звезде.
+The session does not "jump" across dozens of IPs (Roblox may log the account out
+because of that), but with a dead proxy the bot does not get stuck and still
+tries to click the star.
 
-## Командная строка
+## Command line
 
-Приложение — основной способ работы, но старые скрипты остались:
+The app is the main way to work, but the older scripts remain:
 
 ```powershell
-# Строгая проверка всех прокси из proxies.txt
+# Strict check of all proxies from proxies.txt
 python test_proxies.py
 
-# Проверка конкретного файла
+# Check a specific file
 python test_proxies_stable.py --file proxies_new.txt --out proxies_working.txt
 
-# Импорт RAM без интерфейса
+# Import RAM without the UI
 python import_ram_accounts.py "D:\path\AccountData.json" --merge
 ```
 
-`test_proxies.py` и `test_proxies_stable.py` используют ту же логику, что и
-меню «Прокси»: 3 попытки, строгий Roblox `401`, отчёты и резервная копия.
+`test_proxies.py` and `test_proxies_stable.py` use the same logic as the Proxy
+menu: 3 attempts, a strict Roblox `401`, reports, and a backup.
 
-## Важно
+## Important notes
 
-* `401/403` от API — сессия недействительна (истекла/заблокирована). Аккаунт
-  помечается `Invalid` и пропускается.
-* `Unknown` — не удалось достучаться до Roblox ни через прокси, ни напрямую.
-  Запустите позже или обновите список прокси.
-* Веб-страница каталога Roblox грузит 100+ JS-скриптов. Напрямую она
-  отрисовывается за 10–60 секунд, через прокси часто зависает. Бот сначала
-  пытается кликнуть по звезде (прокси → напрямую), затем использует API.
-* Если Roblox показывает окно **Updated Agreements** / «Обновленные
-  соглашения», бот сам нажимает **I Agree** / «Принять» и только после этого
-  кликает звезду. Если окно вылезло уже после клика, бот принимает его и
-  повторяет клик.
-* `429` — слишком много запросов. Бот ждёт и повторяет; не запускайте несколько
-  копий одновременно.
-* `404` на странице предмета означает, что предмет удалён или недоступен.
-  Бот распознаёт его сразу (без ожидания звезды) и не тратит время на API.
-  Ссылка должна вести на предмет каталога: картинки и T-Shirt Image
-  (`AssetTypeId 1`) не имеют страницы со звездой, даже если API о них знает.
-* Импорт RAM через DPAPI не работает, если файл создан другим пользователем
-  Windows или на другой машине: DPAPI привязан к пользователю. Для файлов с
-  паролем RAM сначала отключите пароль в самой RAM (Default Encryption).
-* `AccountData.json` содержит куки и пароли. Не коммитьте и не передавайте.
-* Используйте только на своих аккаунтах и соблюдайте правила Roblox.
+* `401/403` from the API means the session is invalid (expired/blocked). The
+  account is marked `INVALID` and skipped.
+* `UNKNOWN` means Roblox could not be reached through either a proxy or direct.
+  Run again later or refresh the proxy list.
+* The Roblox catalog page loads 100+ JS scripts. Directly it renders in
+  10–60 seconds; through a proxy it often hangs. The bot waits up to 15 seconds
+  for the star through a proxy and up to 30 seconds directly, then tries the same
+  click on the other route, and only then the API fallback.
+* If Roblox shows the **Updated Agreements** modal, the bot clicks **I Agree**
+  itself and only then clicks the star. If the modal appears after the click, the
+  bot accepts it and repeats the click.
+* `429` means too many requests. The bot waits and retries; do not run several
+  copies at once.
+* `404` on the item page means the item was deleted or is unavailable. The bot
+  detects it immediately (without waiting for the star) and does not waste time
+  on the API. The link must point to a catalog item: images and T-Shirt Images
+  (`AssetTypeId 1`) have no page with a star, even if the API knows about them.
+* RAM import through DPAPI does not work if the file was created by another
+  Windows user or on another machine: DPAPI is bound to the user. For
+  password-protected RAM files, disable the password in RAM first (Default
+  Encryption).
+* `AccountData.json` contains cookies and passwords. Do not commit or share it.
+* Use it only on your own accounts and follow the Roblox rules.
 
-## Структура
+## Structure
 
 ```
 roblox_favorite_bot/
-├── main.py                        # Точка входа
-├── start.bat                      # Запуск двойным кликом (UTF-8)
+├── main.py                        # Entry point
+├── start.bat                      # Double-click launcher (UTF-8)
 ├── requirements.txt
 ├── README.md
-├── .gitignore                     # Секреты и рабочие файлы не попадут в git
-├── AccountData.example.json       # Пример; скопируйте в AccountData.json
-├── account_proxies.example.json   # Пример закрепления маршрутов
-├── proxies.example.txt            # Пример списка прокси
-├── test_proxies.py                # CLI-обёртка строгого теста
-├── test_proxies_stable.py         # Строгий тест из командной строки
-├── import_ram_accounts.py         # CLI-импорт из RAM
-├── AccountData.json               # Создаётся вами (секретно, в .gitignore)
-├── account_proxies.json           # Создаётся автоматически (в .gitignore)
-├── proxies.txt                    # Ваши кандидаты (в .gitignore)
-├── proxies_working.txt            # Проверенные прокси (в .gitignore)
-├── proxy_report.tsv/.txt          # Отчёт проверки (в .gitignore)
-├── ram_path.txt                   # Локальный путь к RAM (в .gitignore)
-├── backups/                       # Создаётся при работе (в .gitignore)
-├── reports/                       # Отчёты запусков (в .gitignore)
-├── logs/                          # automation.log (в .gitignore)
+├── .gitignore                     # Secrets and runtime files stay out of git
+├── AccountData.example.json       # Example; copy to AccountData.json
+├── account_proxies.example.json   # Example route assignments
+├── proxies.example.txt            # Example proxy list
+├── test_proxies.py                # CLI wrapper for the strict test
+├── test_proxies_stable.py         # Strict test from the command line
+├── import_ram_accounts.py         # CLI import from RAM
+├── AccountData.json               # Created by you (secret, in .gitignore)
+├── account_proxies.json           # Created automatically (in .gitignore)
+├── proxies.txt                    # Your candidates (in .gitignore)
+├── proxies_working.txt            # Tested proxies (in .gitignore)
+├── proxy_report.tsv/.txt          # Test report (in .gitignore)
+├── ram_path.txt                   # Local RAM path (in .gitignore)
+├── backups/                       # Created at runtime (in .gitignore)
+├── reports/                       # Run reports (in .gitignore)
+├── logs/                          # automation.log (in .gitignore)
 └── src/
-    ├── config.py                  # URL, селекторы, таймауты, пути
-    ├── logger.py                  # Rich-логи + файл
-    ├── ui.py                      # Баннер, таблицы, меню, live-прогресс
-    ├── app.py                     # Сценарии меню
-    ├── accounts.py                # Загрузка и выбор аккаунтов
+    ├── config.py                  # URLs, selectors, timeouts, paths
+    ├── logger.py                  # Rich logs + file
+    ├── ui.py                      # Banner, tables, menus, live progress
+    ├── app.py                     # Menu workflows
+    ├── accounts.py                # Account loading and selection
     ├── browser.py                 # Playwright browser/context
-    ├── automation.py              # Stealth, валидация, логин, UI-клик
-    ├── runner.py                  # Проверка сессии + UI-first Favorite
-    ├── favorites.py               # Favorite через API + CSRF
-    ├── proxies.py                 # Прокси, закрепление, fallback
-    ├── proxy_tester.py            # Строгий тест прокси для UI и CLI
-    ├── readiness.py               # Быстрая проверка сессий при запуске
-    └── ram_import.py              # DPAPI/JSON-расшифровка и импорт RAM
+    ├── automation.py              # Stealth, validation, login, UI click
+    ├── runner.py                  # Session check + UI-first Favorite
+    ├── favorites.py               # Favorite via API + CSRF
+    ├── proxies.py                 # Proxies, assignments, fallback
+    ├── proxy_tester.py            # Strict proxy test for UI and CLI
+    ├── readiness.py               # Fast session check at startup
+    └── ram_import.py              # DPAPI/JSON decryption and RAM import
 ```
 
-## Публикация на GitHub
+## Publishing on GitHub
 
-В чистой папке нет секретов: только исходники, README и файлы-примеры.
-Реальные аккаунты, прокси, бэкапы, логи и отчёты исключены через `.gitignore`.
+The clean folder contains no secrets: only sources, README, and example files.
+Real accounts, proxies, backups, logs, and reports are excluded through
+`.gitignore`.
 
 ```powershell
 git init
@@ -324,6 +351,6 @@ git remote add origin https://github.com/<username>/<repo>.git
 git push -u origin main
 ```
 
-Перед первым `git push` проверьте `git status`: в списке не должно быть
+Before the first `git push`, check `git status`: the list must not contain
 `AccountData.json`, `proxies.txt`, `proxies_working.txt`, `account_proxies.json`,
-папок `backups/`, `logs/`, `reports/` и файлов `proxy_report.*`.
+the `backups/`, `logs/`, `reports/` folders, or `proxy_report.*` files.

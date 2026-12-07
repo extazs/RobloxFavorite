@@ -1,6 +1,6 @@
 """Command-line strict proxy test.
 
-The interactive app has the same test built in (menu «Прокси»). This script is
+The interactive app has the same test built in (menu "Proxy"). This script is
 kept for automation and for checking a specific file.
 
 A proxy is considered working only when Roblox's authenticated-user endpoint

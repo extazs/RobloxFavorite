@@ -1,6 +1,6 @@
 r"""CLI wrapper for importing Roblox Account Manager accounts.
 
-The interactive app has the same import in menu «Импорт из RAM». This script
+The interactive app has the same import in menu "Import from RAM". This script
 is useful for automation:
 
     python import_ram_accounts.py
