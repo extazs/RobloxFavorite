@@ -5,6 +5,7 @@ AccountData_*.json
 account_proxies.json
 !account_proxies.example.json
 ram_path.txt
+readiness.json
 backups/
 logs/
 reports/
@@ -25,6 +26,17 @@ __pycache__/
 .venv/
 venv/
 env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Windows EXE build output and release assets
+build/
+dist/
+release/
+build_log.txt
+archive_list.txt
+*.tmp
 
 # Editors and OS
 .vscode/
