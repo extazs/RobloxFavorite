@@ -15,3 +15,7 @@
   as a Release asset instead of being committed to the repository.
 * Polished the terminal UI: gradient header, accent pills, metric markers,
   status badges, menu key badges, and a cleaner progress bar.
+* Added **Check accounts & clean** (menu 2): shows WORKING / NOT WORKING /
+  NEEDS ATTENTION, keeps VALID accounts, and removes confirmed INVALID
+  accounts with a backup. 2FA and UNKNOWN are kept for retry.
+* Added `PROXIES.ru.md` with free vs paid proxy guidance.

@@ -67,6 +67,11 @@ See `README-Windows.txt` in the release ZIP for first-run instructions.
   once) over HTTP, without opening pages or waiting for the catalog. Exact
   timing depends on the network and proxies; password accounts log in through
   the browser, at most 3 at a time.
+* **Check & clean accounts**: menu **2** checks all selected accounts and shows
+  separate **WORKING**, **NOT WORKING**, and **NEEDS ATTENTION** tables. After
+  confirmation, only confirmed `INVALID` accounts are removed from
+  `AccountData.json`; `2FA` and `UNKNOWN` are kept so a temporary network error
+  cannot erase a good account. A backup is created first.
 * **Import `AccountData.json` from Roblox Account Manager**: automatically
   detects Windows DPAPI, plain JSON, and the new password-protected format;
   DPAPI requires the same Windows user. A backup is created before writing, and
@@ -107,10 +112,10 @@ example files.
 
 1. Put `RobloxFavoriteBot.exe` in a writable folder and run it.
 2. Copy `AccountData.example.json` to `AccountData.json` in the same folder and
-   fill in your accounts. Or choose **3. Import from RAM** and select Roblox
+   fill in your accounts. Or choose **4. Import from RAM** and select Roblox
    Account Manager's file.
 3. Proxies are optional. For direct operation, do nothing. To add proxies, copy
-   `proxies.example.txt` to `proxies.txt`, or use menu **2 → 1**.
+   `proxies.example.txt` to `proxies.txt`, or use menu **3 → 1**.
 
 Source runs use `python main.py` or `start.bat` instead of the EXE.
 
@@ -133,10 +138,11 @@ Right after the banner, the app shows the current state and runs a quick check:
    if none respond, a panel suggests the strict 3/3 test. Working through direct
    remains a valid mode.
 
-The startup check is a quick sample. Before Favorite, selected cookie accounts
-are checked in parallel over HTTP, and password accounts by logging in through
-the browser. The cache contains no cookies or passwords — only usernames and
-statuses of the checked accounts.
+The startup check is a quick sample and never edits `AccountData.json`. For a
+full check and cleanup, use menu **2 — Check accounts**. Before Favorite,
+selected cookie accounts are checked in parallel over HTTP, and password
+accounts by logging in through the browser. The cache contains no cookies or
+passwords — only usernames and statuses of the checked accounts.
 
 ## Speed
 
@@ -207,7 +213,24 @@ UTF-8 so box-drawing characters and emoji render correctly.
 The browser opens visibly: Roblox blocks headless mode. Do not close the
 browser window while the bot is working.
 
-### 2. Proxies
+### 2. Check accounts & clean
+
+This is the full account check, separate from the small startup sample.
+
+1. Select accounts (`all` by default, or `cookie`, `pass`, numbers, ranges).
+2. The bot checks cookies over HTTP and password accounts by logging in through
+   the browser. Assigned proxies and the direct fallback are used.
+3. The result is printed in three groups:
+   * **WORKING** — `VALID`, ready for Favorite;
+   * **NOT WORKING** — `INVALID`, confirmed rejected;
+   * **NEEDS ATTENTION** — `2FA` or `UNKNOWN`; kept for a retry.
+4. After confirmation, confirmed `INVALID` accounts are removed from
+   `AccountData.json`. The old file is copied to `backups/` first. `2FA` and
+   `UNKNOWN` accounts are never removed automatically, because a network failure
+   is not proof that the account is dead.
+5. The same cleanup prompt appears after the validation step of a Favorite run.
+
+### 3. Proxies
 
 * **Add** — paste a list manually (`ip:port`, `http://ip:port`,
   `http://user:pass@ip:port`, `socks5://...`) or choose a txt file. New
@@ -231,7 +254,29 @@ After the test:
 * the previous list is saved to `backups/`;
 * the new proxies can be assigned to accounts immediately.
 
-### 3. Import from RAM
+#### Free or paid proxies?
+
+**Do not use public free proxies for real Roblox logins.** Free lists are often
+already blocked, shared by many users, and can read or steal
+`.ROBLOSECURITY` cookies. Use them only to test the parser or UI without an
+account.
+
+For real accounts, prefer **paid residential or mobile proxies with a sticky
+session**: one IP per account for 5–30 minutes, HTTP/HTTPS, username/password
+authentication, and a country close to the account's usual location. Datacenter
+proxies are cheaper but are frequently blocked by Roblox.
+
+Providers commonly used for residential/mobile: Bright Data, Oxylabs, Decodo,
+SOAX, IPRoyal, Rayobyte, Proxy-Cheap, and Webshare. A free Webshare plan is fine
+for testing the proxy tester, not for logging into accounts. Prices and Roblox
+support change, so verify them before buying.
+
+For 1–10 accounts, direct is often the safest choice. If you need proxies, use
+one sticky proxy per account and keep only proxies that pass the strict **3/3**
+test. A detailed Russian guide with free/paid options, selection criteria, and
+setup tips is in [`PROXIES.ru.md`](PROXIES.ru.md).
+
+### 4. Import from RAM
 
 The app detects and decrypts Roblox Account Manager's `AccountData.json`
 automatically:
@@ -262,12 +307,12 @@ folders (`Desktop`, `Downloads`, `Documents`), and standard RAM directories. If
 nothing is found, the path can be chosen manually or through the file browser
 (`F`). `ram_path.txt` is listed in `.gitignore`.
 
-### 4. Accounts
+### 5. Accounts
 
 A table of all accounts: cookie/password, assigned route, and the status from the
 last check in this session.
 
-### 5. Last run
+### 6. Last run
 
 A summary of the last Favorite run and the path to its report.
 
@@ -376,6 +421,7 @@ roblox_favorite_bot/
 ├── pytest.ini
 ├── README.md
 ├── README-Windows.txt             # Russian portable-build guide
+├── PROXIES.ru.md                  # Free vs paid proxy guide (Russian)
 ├── BUILD-Windows.md               # Local build notes
 ├── GITHUB-UPLOAD.ru.md            # Russian GitHub 25 MB / Releases guide
 ├── CONTRIBUTING.md

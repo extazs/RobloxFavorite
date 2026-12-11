@@ -1,0 +1,16 @@
+Roblox Favorite Bot - proxy check
+Time: 11.12.2026 21:34
+Attempts per proxy: 3 (genuine Roblox 401 only)
+
+Total:        499
+Stable:       6
+Unstable:     43
+Dead:         450
+
+Stable proxies:
+  http://20.235.56.94:8080                   1347 ms
+  http://43.161.205.36:80                    1430 ms
+  http://45.194.41.16:8080                   1640 ms
+  http://45.119.133.218:3128                 2498 ms
+  http://91.107.186.23:8081                  3213 ms
+  http://34.105.252.3:3128                   3303 ms
